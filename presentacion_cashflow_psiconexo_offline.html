@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash Flow vs P&L - Psiconexo</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #17324d;
+      --muted: #5d7288;
+      --primary: #1f4f82;
+      --primary-soft: #dfeaf6;
+      --danger: #b84040;
+      --danger-soft: #f7e0e0;
+      --success: #2f7a53;
+      --success-soft: #dff2e7;
+      --warning: #9b6a12;
+      --warning-soft: #f8ecd2;
+      --shadow: 0 12px 30px rgba(18, 41, 66, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef4fb 0%, #f8fbff 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #17324d, #2b5d93);
+      color: white;
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: rgba(255,255,255,0.88);
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 28px;
+    }
+
+    .nav button {
+      border: none;
+      background: white;
+      color: var(--primary);
+      padding: 12px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(25, 55, 90, 0.08);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .slide {
+      display: none;
+      animation: fade 0.35s ease;
+    }
+
+    .slide.active { display: block; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .section-subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .mini-card {
+      border-radius: 18px;
+      padding: 18px;
+      background: #f8fbff;
+      border: 1px solid #e5edf6;
+    }
+
+    .mini-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .mini-card p, .mini-card li {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .danger { background: var(--danger-soft); color: var(--danger); }
+    .success { background: var(--success-soft); color: var(--success); }
+    .warning { background: var(--warning-soft); color: var(--warning); }
+    .primary { background: var(--primary-soft); color: var(--primary); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      background: white;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e7eef6;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef4fb;
+      color: var(--primary);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .flow-box {
+      background: #fbfdff;
+      border: 1px solid #e4ecf5;
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .account, .movement {
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 600;
+    }
+
+    .account {
+      background: var(--primary-soft);
+      color: var(--primary);
+      min-width: 160px;
+      text-align: center;
+    }
+
+    .movement.ingreso { background: var(--success-soft); color: var(--success); }
+    .movement.egreso { background: var(--danger-soft); color: var(--danger); }
+    .movement.transfer { background: var(--warning-soft); color: var(--warning); }
+
+    .arrow {
+      font-size: 24px;
+      color: #7d90a5;
+      font-weight: 700;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .compare .panel {
+      border-radius: 22px;
+      padding: 22px;
+      border: 1px solid #e7eef6;
+      background: #fcfdff;
+    }
+
+    .panel.bad { box-shadow: inset 0 0 0 2px rgba(184,64,64,0.08); }
+    .panel.good { box-shadow: inset 0 0 0 2px rgba(47,122,83,0.08); }
+
+    .result-box {
+      padding: 18px;
+      border-radius: 18px;
+      margin-top: 14px;
+      font-weight: 700;
+    }
+
+    .result-bad { background: var(--danger-soft); color: var(--danger); }
+    .result-good { background: var(--success-soft); color: var(--success); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .footer-nav button {
+      border: none;
+      padding: 13px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 8px 18px rgba(31,79,130,0.2);
+    }
+
+    .footer-nav button.secondary {
+      background: #e8eff7;
+      color: var(--primary);
+      box-shadow: none;
+    }
+
+    @media (max-width: 860px) {
+      .grid.two, .grid.three, .compare { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+      .section-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Orden financiero del negocio</h1>
+      <p>Diagnóstico simple para entender por qué hoy se mezclan movimientos entre cuentas con gastos reales, y cómo ordenar el modelo para que refleje correctamente el cash flow y el resultado del negocio.</p>
+    </section>
+
+    <div class="nav" id="nav"></div>
+
+    <section class="slide active" data-title="1. Cómo está hoy">
+      <div class="section-card">
+        <h2 class="section-title">1. Cómo está hoy</h2>
+        <p class="section-subtitle">Actualmente el cuadro mezcla ingresos del negocio, gastos operativos y transferencias entre cuentas dentro de una misma lógica. Eso hace que la lectura parezca simple, pero genere diferencias y confusión.</p>
+
+        <div class="grid three">
+          <div class="mini-card">
+            <span class="tag primary">Lo que registran</span>
+            <h3>Ingresos</h3>
+            <p>Dinero que entra a la cuenta de Majo o Kari por pagos de pacientes o profesionales.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag primary">Lo que registran</span>
+            <h3>Egresos</h3>
+            <p>Pagos reales del negocio, pero también transferencias internas para compensar diferencias entre cuentas.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag primary">Resultado actual</span>
+            <h3>Saldo mes</h3>
+            <p>Se calcula como ingresos menos egresos, pero queda afectado por movimientos internos que no son gastos del negocio.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="flow-box">
+          <div class="flow-row">
+            <div class="account">Cuenta Majo</div>
+            <div class="movement ingreso">+ $100.000 ingreso</div>
+          </div>
+          <div class="flow-row">
+            <div class="account">Cuenta Majo</div>
+            <div class="movement egreso">- $20.000 “egreso”</div>
+            <div class="arrow">→</div>
+            <div class="account">Cuenta Kari</div>
+          </div>
+          <div class="flow-row">
+            <div class="account">Cuenta Kari</div>
+            <div class="movement transfer">el ingreso no siempre queda reflejado</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#2f7a53"></i> Ingreso real</span>
+          <span><i class="dot" style="background:#b84040"></i> Egreso cargado</span>
+          <span><i class="dot" style="background:#9b6a12"></i> Problema de registro</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="2. Dónde está el problema">
+      <div class="section-card">
+        <h2 class="section-title">2. Dónde está el problema</h2>
+        <p class="section-subtitle">La transferencia entre cuentas no es un gasto operativo. Es un movimiento interno de fondos. Cuando se la trata como gasto, se distorsiona la lectura del negocio.</p>
+
+        <div class="grid two">
+          <div class="mini-card">
+            <span class="tag danger">Error conceptual</span>
+            <h3>Se mezcla caja con resultado</h3>
+            <p>Una cosa es saber por dónde se mueve el dinero. Otra distinta es medir cuánto ganó o perdió el negocio.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag danger">Consecuencia</span>
+            <h3>Los saldos quedan contaminados</h3>
+            <p>El cuadro termina mostrando egresos inflados y resultados mensuales que no representan la operación real.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Movimiento</th>
+              <th>¿Es ingreso?</th>
+              <th>¿Es gasto?</th>
+              <th>¿Cómo debería tratarse?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pago de paciente</td>
+              <td>Sí</td>
+              <td>No</td>
+              <td>Ingreso real del negocio</td>
+            </tr>
+            <tr>
+              <td>Pago a proveedor</td>
+              <td>No</td>
+              <td>Sí</td>
+              <td>Egreso real del negocio</td>
+            </tr>
+            <tr>
+              <td>Transferencia Majo → Kari</td>
+              <td>No</td>
+              <td>No</td>
+              <td>Transferencia interna</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="slide" data-title="3. Qué consecuencias genera">
+      <div class="section-card">
+        <h2 class="section-title">3. Qué consecuencias genera</h2>
+        <p class="section-subtitle">Cuando el modelo no distingue entre operación real y movimientos entre cuentas, aparecen diferencias de interpretación y se complica la gestión mensual.</p>
+
+        <div class="grid three">
+          <div class="mini-card">
+            <span class="tag warning">Impacto 1</span>
+            <h3>Dificultad para conciliar</h3>
+            <p>No queda claro si una diferencia se debe a un gasto real o a una transferencia de compensación.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag warning">Impacto 2</span>
+            <h3>Lectura confusa del saldo</h3>
+            <p>El saldo mensual puede parecer más bajo por registrar como egreso algo que solo cambió de cuenta.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag warning">Impacto 3</span>
+            <h3>Decisiones menos confiables</h3>
+            <p>Cuesta saber cuánto generó realmente el negocio y cuánta caja disponible hay en total.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="compare">
+          <div class="panel bad">
+            <span class="tag danger">Modelo actual</span>
+            <h3>Lectura distorsionada</h3>
+            <ul>
+              <li>Se registra transferencia como egreso.</li>
+              <li>El gasto parece mayor al real.</li>
+              <li>No siempre se ve el contramovimiento.</li>
+              <li>El saldo mensual deja de ser confiable.</li>
+            </ul>
+          </div>
+          <div class="panel good">
+            <span class="tag success">Modelo corregido</span>
+            <h3>Lectura clara</h3>
+            <ul>
+              <li>Los gastos reales quedan separados.</li>
+              <li>Las transferencias internas se identifican aparte.</li>
+              <li>Se puede conciliar por cuenta y por negocio.</li>
+              <li>El saldo refleja mejor la realidad.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="4. Cómo debería verse">
+      <div class="section-card">
+        <h2 class="section-title">4. Cómo debería verse</h2>
+        <p class="section-subtitle">La solución es simple: agregar una clasificación que separe lo operativo de lo interno. Así, el mismo registro sirve para leer caja por cuenta y resultado del negocio sin mezclar conceptos.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cuenta</th>
+              <th>Descripción</th>
+              <th>Tipo</th>
+              <th>Ingreso</th>
+              <th>Egreso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>05/03</td>
+              <td>Majo</td>
+              <td>Pago de paciente</td>
+              <td>Ingreso real</td>
+              <td>$100.000</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>06/03</td>
+              <td>Majo</td>
+              <td>Transferencia a Kari</td>
+              <td>Transferencia interna</td>
+              <td>-</td>
+              <td>$20.000</td>
+            </tr>
+            <tr>
+              <td>06/03</td>
+              <td>Kari</td>
+              <td>Transferencia desde Majo</td>
+              <td>Transferencia interna</td>
+              <td>$20.000</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>10/03</td>
+              <td>Kari</td>
+              <td>Pago marketing</td>
+              <td>Egreso real</td>
+              <td>-</td>
+              <td>$15.000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="grid three">
+          <div class="mini-card">
+            <span class="tag success">Columna nueva</span>
+            <h3>Tipo de movimiento</h3>
+            <p>Ingreso real, egreso real o transferencia interna.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag success">Lectura 1</span>
+            <h3>Cash Flow</h3>
+            <p>Incluye todo, incluso transferencias, para entender por dónde se mueve el dinero.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag success">Lectura 2</span>
+            <h3>P&amp;L</h3>
+            <p>Excluye transferencias internas para medir el resultado real del negocio.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="5. Ejemplo visual y beneficio">
+      <div class="section-card">
+        <h2 class="section-title">5. Ejemplo visual y beneficio</h2>
+        <p class="section-subtitle">Con el mismo caso, se ve rápido por qué el nuevo modelo ordena mejor la información.</p>
+
+        <div class="compare">
+          <div class="panel bad">
+            <span class="tag danger">Antes</span>
+            <h3>Modelo actual</h3>
+            <p><strong>Ingresos:</strong> $100.000</p>
+            <p><strong>Egresos:</strong> $35.000</p>
+            <p><strong>Incluye:</strong> $20.000 de transferencia + $15.000 de marketing</p>
+            <div class="result-box result-bad">Saldo mostrado: $65.000</div>
+            <p style="color:#5d7288; margin-top:10px;">El saldo parece menor porque trata la transferencia como si fuera un gasto operativo.</p>
+          </div>
+
+          <div class="panel good">
+            <span class="tag success">Después</span>
+            <h3>Modelo corregido</h3>
+            <p><strong>Ingresos reales:</strong> $100.000</p>
+            <p><strong>Gastos reales:</strong> $15.000</p>
+            <p><strong>Transferencias internas:</strong> $20.000</p>
+            <div class="result-box result-good">Resultado real del negocio: $85.000</div>
+            <p style="color:#5d7288; margin-top:10px;">La transferencia sigue existiendo en caja, pero ya no distorsiona el resultado.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="grid three">
+          <div class="mini-card">
+            <span class="tag primary">Beneficio</span>
+            <h3>Más claridad</h3>
+            <p>Se entiende cuánto generó el negocio y dónde está la plata.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag primary">Beneficio</span>
+            <h3>Menos diferencias</h3>
+            <p>Las compensaciones entre cuentas quedan registradas en ambos lados.</p>
+          </div>
+          <div class="mini-card">
+            <span class="tag primary">Beneficio</span>
+            <h3>Mejor decisión</h3>
+            <p>Permite mirar la operación con más control y tomar medidas con mejor información.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-nav">
+      <button class="secondary" id="prevBtn">← Anterior</button>
+      <button id="nextBtn">Siguiente →</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const nav = document.getElementById('nav');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    slides.forEach((slide, index) => {
+      const btn = document.createElement('button');
+      btn.textContent = slide.dataset.title;
+      btn.addEventListener('click', () => goTo(index));
+      nav.appendChild(btn);
+    });
+
+    function render() {
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      Array.from(nav.children).forEach((btn, i) => btn.classList.toggle('active', i === current));
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      prevBtn.style.opacity = current === 0 ? '0.55' : '1';
+      nextBtn.style.opacity = current === slides.length - 1 ? '0.55' : '1';
+    }
+
+    function goTo(index) {
+      current = index;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    prevBtn.addEventListener('click', () => { if (current > 0) goTo(current - 1); });
+    nextBtn.addEventListener('click', () => { if (current < slides.length - 1) goTo(current + 1); });
+
+    render();
+  </script>
+</body>
+</html>
